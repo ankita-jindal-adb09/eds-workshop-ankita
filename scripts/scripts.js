@@ -74,6 +74,23 @@ function buildWidgetAutoBlocks(main) {
 }
 
 /**
+ * Turns standalone X/Twitter post links into embed blocks.
+ * @param {Element} main The container element
+ */
+function buildEmbedAutoBlocks(main) {
+  main.querySelectorAll('p > a[href]').forEach((link) => {
+    const p = link.parentElement;
+    if (p.closest('.block') || p.textContent.trim() !== link.textContent.trim()) return;
+    let url;
+    try {
+      url = new URL(link.href);
+    } catch { return; }
+    if (!/^(www\.)?(x|twitter)\.com$/.test(url.hostname) || !url.pathname.includes('/status/')) return;
+    p.replaceWith(buildBlock('embed', { elems: [link.cloneNode(true)] }));
+  });
+}
+
+/**
  * Builds all synthetic blocks in a container element.
  * @param {Element} main The container element
  */
@@ -97,6 +114,7 @@ function buildAutoBlocks(main) {
       });
     }
     buildWidgetAutoBlocks(main);
+    buildEmbedAutoBlocks(main);
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Auto Blocking failed', error);
